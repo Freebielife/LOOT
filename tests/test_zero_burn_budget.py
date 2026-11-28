@@ -4,7 +4,7 @@ import observatory
 
 class ZeroBurnBudgetTests(unittest.TestCase):
     def test_timeout_does_not_claim_complete_coverage(self):
-        with patch.object(observatory.time, 'monotonic', side_effect=[0, 0, 91]), patch.object(observatory, 'fetch', return_value={'jetton_transfers':[{}]}), patch.object(observatory, 'to_zero') as verify:
+        with patch.object(observatory.time, 'monotonic', side_effect=[0, 0, 301]), patch.object(observatory, 'fetch', return_value={'jetton_transfers':[{}]}), patch.object(observatory, 'to_zero') as verify:
             with self.assertRaisesRegex(RuntimeError, 'time budget'):
                 observatory.zero_burns({'asOf':1000, 'rows':[]},2000)
             verify.assert_not_called()
