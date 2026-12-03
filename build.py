@@ -4,7 +4,8 @@ import json
 import subprocess
 from pathlib import Path
 from scripts.icon_pack import embedded_script
-from scripts.project_runtime import publish_html
+from scripts.project_runtime import publish_html, read_project, DEFAULT_MAX_HTML_BYTES
+from scripts.offline_snapshot import fit_snapshot
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -35,7 +36,9 @@ if (WEB / "project-background.webp").exists():
 template = template.replace("__PROJECT_ART__", art).replace("__PROJECT_BG__", background)
 snapshot = json.loads((ROOT / "data/snapshot.json").read_text())
 compact = subprocess.run(["node", str(ROOT / "scripts/compact_snapshot.cjs")], input=json.dumps(snapshot), text=True, capture_output=True, check=True)
-payload = compact.stdout.replace("<", r"\u003c")
+limit = read_project(ROOT).get("max_html_bytes", DEFAULT_MAX_HTML_BYTES)
+budget = limit - len(template.replace("__SNAPSHOT__", "").encode("utf-8"))
+view, payload = fit_snapshot(json.loads(compact.stdout), budget)
 result = template.replace("__SNAPSHOT__", payload)
 if any(x in result for x in ("/*APP*/", "/*STYLE*/", "/*LOADER*/", "/*MARKET_CAP*/",
                              "__PROJECT_ART__", "__PROJECT_BG__", "__BADGE_")):
